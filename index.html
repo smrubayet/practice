@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>সাপ্তাহিক ও মাসিক নামাজ ট্র্যাকার</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #eef2f3;
+    margin: 0; padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    min-height: 100vh;
+  }
+  .main-container {
+    width: 90%;
+    max-width: 900px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+  }
+  h1 {
+    color: #2c3e50;
+    font-size: 28px;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  .table-container {
+    overflow-x: auto;
+    margin-top: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+  }
+  th, td {
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    text-align: center;
+    font-size: 15px;
+    vertical-align: middle;
+  }
+  th {
+    background-color: #2c3e50;
+    color: white;
+    white-space: nowrap;
+  }
+  td.completed {
+    background: #d4edda;
+    color: #155724;
+  }
+  td .time-label {
+    font-size: 11px;
+    color: #555;
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+  button {
+    margin: 20px auto 0 auto; /* মাঝখানে সেন্টার করার জন্য */
+    display: block;           /* ব্লক লেভেলে নিয়ে মাঝখানে রাখে */
+    padding: 12px 25px;
+    background-color: #2c3e50;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  button:hover {
+    background-color: #1a252f;
+  }
+  #totalCount, #monthlyCount {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 20px;
+    color: #2c3e50;
+    text-align: center;
+  }
+  .dailyCount {
+    font-size: 13px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-top: 6px;
+  }
+  .progress-container {
+    width: 70px;
+    height: 10px;
+    background: #ddd;
+    border-radius: 5px;
+    margin: 5px auto 0 auto;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: #28a745;
+    transition: width 0.3s;
+  }
+  .weekly-progress-container, .monthly-progress-container {
+    width: 90%;
+    max-width: 400px;
+    height: 16px;
+    background: #ddd;
+    border-radius: 10px;
+    margin: 20px auto;
+    overflow: hidden;
+  }
+  .weekly-progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: #28a745;
+    transition: width 0.3s;
+  }
+  .monthly-progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: #007bff;
+    transition: width 0.3s;
+  }
+  .sidebar {
+    width: 90%;
+    max-width: 400px;
+    background: white;
+    padding: 20px 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  .sidebar h2 {
+    font-size: 22px;
+    color: #2c3e50;
+    margin-bottom: 18px;
+  }
+  .sidebar button {
+    margin-top: 15px;
+    background-color: #007bff;
+    font-size: 16px;
+    padding: 12px 25px;
+    border-radius: 7px;
+  }
+
+  @media (max-width: 700px) {
+    body {
+      padding: 15px 10px;
+    }
+    th, td {
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+    .progress-container {
+      width: 55px;
+      height: 8px;
+    }
+    .weekly-progress-container, .monthly-progress-container {
+      max-width: 100%;
+      height: 14px;
+    }
+    .sidebar {
+      max-width: 100%;
+      padding: 15px 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="main-container">
+  <h1>🕌 সাপ্তাহিক নামাজ ট্র্যাকার</h1>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>নামাজ / দিন</th>
+          <th>শনিবার</th>
+          <th>রবিবার</th>
+          <th>সোমবার</th>
+          <th>মঙ্গলবার</th>
+          <th>বুধবার</th>
+          <th>বৃহস্পতিবার</th>
+          <th>শুক্রবার</th>
+        </tr>
+      </thead>
+      <tbody id="prayerTable"></tbody>
+      <tfoot>
+        <tr id="dailyTotals">
+          <th>প্রতিদিনের মোট</th>
+          <td class="dailyCount">0/5<div class="progress-container"><div class="progress-bar"></div></div></td>
+          <td class="dailyCount">0/5<div class="progress-container"><div class="progress-bar"></div></div></td>
+          <td class="dailyCount">0/5<div class="progress-container"><div class="progress-bar"></div></div></td>
+          <td class="dailyCount">0/5<div class="progress-container"><div class="progress-bar"></div></div></td>
+          <td class="dailyCount">0/5<div class="progress-container"><div class="progress-bar"></div></div></td>
+          <td class="dailyCount">0/5<div class="progress-container"><div class="progress-bar"></div></div></td>
+          <td class="dailyCount">0/5<div class="progress-container"><div class="progress-bar"></div></div></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div id="totalCount">সপ্তাহের মোট নামাজ: 0 / 35</div>
+  <div class="weekly-progress-container"><div class="weekly-progress-bar"></div></div>
+
+  <button onclick="resetTracker()" id="resetBtn">সপ্তাহ শেষ হলে রিসেট করুন</button>
+</div>
+
+<div class="sidebar">
+  <h2>মাসিক প্রগ্রেস</h2>
+  <div id="monthlyCount">মাসের মোট নামাজ: 0 / 150</div>
+  <div class="monthly-progress-container">
+    <div class="monthly-progress-bar"></div>
+  </div>
+
+  <button onclick="resetMonthly()" id="monthlyResetBtn">মাসিক রিসেট করুন</button>
+</div>
+
+<script>
+  const prayers = ["ফজর", "যোহর", "আসর", "মাগরিব", "ইশা"];
+  const days = 7;
+  const tableBody = document.getElementById("prayerTable");
+  const totalCountDiv = document.getElementById("totalCount");
+  const monthlyCountDiv = document.getElementById("monthlyCount");
+  const resetButton = document.getElementById("resetBtn");
+  const monthlyResetButton = document.getElementById("monthlyResetBtn");
+
+  const today = new Date();
+  const monthDays = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+  const monthlyMax = monthDays * prayers.length;
+  monthlyCountDiv.textContent = `মাসের মোট নামাজ: 0 / ${monthlyMax}`;
+
+  prayers.forEach((prayer, pIndex) => {
+    let row = "<tr><th>" + prayer + "</th>";
+    for(let d=0; d<days; d++) {
+      let key = `prayer_${pIndex}_${d}`;
+      row += `<td><input type="checkbox" onchange="saveStatus()" data-key="${key}">
+              <div class="time-label"></div></td>`;
+    }
+    row += "</tr>";
+    tableBody.innerHTML += row;
+  });
+
+  const checkboxes = document.querySelectorAll("input[type=checkbox]");
+  const dailyCounts = document.querySelectorAll(".dailyCount");
+  const dailyProgressBars = document.querySelectorAll(".progress-bar");
+  const weeklyProgressBar = document.querySelector(".weekly-progress-bar");
+  const monthlyProgressBar = document.querySelector(".monthly-progress-bar");
+
+  window.onload = function() {
+    checkboxes.forEach(checkbox => {
+      let key = checkbox.dataset.key;
+      if(localStorage.getItem(key) === "true") {
+        checkbox.checked = true;
+        checkbox.parentElement.classList.add("completed");
+        let timeText = localStorage.getItem(key + "_time") || "";
+        checkbox.parentElement.querySelector(".time-label").textContent = timeText;
+      }
+    });
+    updateTotals();
+  };
+
+  function saveStatus() {
+    checkboxes.forEach(checkbox => {
+      let key = checkbox.dataset.key;
+      localStorage.setItem(key, checkbox.checked);
+      checkbox.parentElement.classList.toggle("completed", checkbox.checked);
+
+      let label = checkbox.parentElement.querySelector(".time-label");
+      if(checkbox.checked) {
+        let now = new Date();
+        let dayName = now.toLocaleDateString('bn-BD', { weekday: 'long' });
+        let timeStr = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute:'2-digit' });
+        let text = `${timeStr} - ${dayName}`;
+        label.textContent = text;
+        localStorage.setItem(key + "_time", text);
+      } else {
+        label.textContent = "";
+        localStorage.removeItem(key + "_time");
+      }
+    });
+    updateTotals();
+  }
+
+  function resetTracker() {
+    let weeklyCompleted = 0;
+    checkboxes.forEach(cb => { if(cb.checked) weeklyCompleted++; });
+
+    let monthlyCompleted = parseInt(localStorage.getItem("monthlyCompleted") || "0");
+    monthlyCompleted += weeklyCompleted;
+    localStorage.setItem("monthlyCompleted", monthlyCompleted);
+
+    checkboxes.forEach(cb => {
+      cb.checked = false;
+      localStorage.removeItem(cb.dataset.key);
+      localStorage.removeItem(cb.dataset.key + "_time");
+      cb.parentElement.classList.remove("completed");
+      cb.parentElement.querySelector(".time-label").textContent = "";
+    });
+
+    updateTotals();
+  }
+
+  function resetMonthly() {
+    if(confirm("আপনি কি মাসিক নামাজের হিসাব রিসেট করতে চান?")) {
+      localStorage.setItem("monthlyCompleted", "0");
+      updateTotals();
+      alert("মাসিক নামাজের হিসাব সফলভাবে রিসেট হয়েছে।");
+    }
+  }
+
+  function updateTotals() {
+    // Weekly total
+    let totalCompleted = 0;
+    checkboxes.forEach(cb => { if(cb.checked) totalCompleted++; });
+    totalCountDiv.textContent = `সপ্তাহের মোট নামাজ: ${totalCompleted} / ${prayers.length * days}`;
+    weeklyProgressBar.style.width = (totalCompleted / (prayers.length * days)) * 100 + "%";
+
+    // Daily totals
+    for(let d=0; d<days; d++) {
+      let dailyCompleted = 0;
+      for(let p=0; p<prayers.length; p++) {
+        let index = p * days + d;
+        if(checkboxes[index].checked) dailyCompleted++;
+      }
+      dailyCounts[d].firstChild.textContent = `${dailyCompleted}/5`;
+      dailyProgressBars[d].style.width = (dailyCompleted / 5) * 100 + "%";
+    }
+
+    // Monthly total
+    let monthCompleted = parseInt(localStorage.getItem("monthlyCompleted") || "0");
+    checkboxes.forEach(cb => { if(cb.checked) monthCompleted++; });
+    let monthlyPercent = Math.min((monthCompleted / monthlyMax) * 100, 100);
+    monthlyProgressBar.style.width = monthlyPercent + "%";
+    monthlyCountDiv.textContent = `মাসের মোট নামাজ: ${monthCompleted} / ${monthlyMax}`;
+  }
+</script>
+
+</body>
+</html>
